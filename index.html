@@ -89,7 +89,7 @@ h1.mh{font-size:1.6rem}
 .mb small{font-size:.62rem;color:var(--mu);letter-spacing:1px;text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{text-align:center;color:var(--mu);padding:20px}
 .bk{display:inline-block;margin-top:18px;color:var(--ac);font-weight:700;letter-spacing:2px;font-size:.74rem;padding:9px 16px;border:1px solid rgba(var(--glow),.45);border-radius:22px;background:rgba(0,0,0,.25)}
-.cardimg{width:100%;border-radius:18px;border:1px solid rgba(var(--glow),.4);margin-bottom:14px;display:block}
+.ph1{margin-bottom:24px}.cardimg{width:100%;border-radius:18px;border:1px solid rgba(var(--glow),.4);margin-bottom:14px;display:block}
 .md{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;padding:0}
 .md.on{display:flex}
 .mb2{width:100%;max-width:520px;background:#161616;border:1px solid #333;border-radius:24px 24px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto;color:#fff;animation:up .35s both}
@@ -131,7 +131,7 @@ const sp=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const uid=n=>(n||'m').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,18)+'-'+Math.random().toString(36).slice(2,6);
 let D;
 const org=id=>D.orgs.find(o=>o.id===id);
-const norm=()=>{D.sheikh.s=D.sheikh.s||{};D.sheikh.groups=D.sheikh.groups||[];D.orgs.forEach(o=>{o.s=o.s||{};o.groups=o.groups||[];o.cats=o.cats&&o.cats.length?o.cats:['Members'];o.members=o.members||[];o.members.forEach(m=>m.s=m.s||{})})};
+const norm=()=>{D.sheikh.s=D.sheikh.s||{};D.sheikh.groups=D.sheikh.groups||[];D.orgs.forEach(o=>{o.s=o.s||{};o.groups=o.groups||[];o.cats=o.cats&&o.cats.length?o.cats:['Members'];o.members=o.members||[];o.members.forEach(m=>{m.s=m.s||{};m.cat=m.cat||m.role||'Members';m.photos=m.photos||(m.card?[m.card]:[])})})};
 const im=o=>o.logo?`<img src="${esc(o.logo)}" alt="${esc(o.name)} logo"${o.pal=='white'?' class="ct"':''}>`:`<div>${esc((o.name||'?')[0])}</div>`;
 const ima=m=>m.av?`<img src="${esc(m.av)}" alt="${esc(m.name)}" loading="lazy">`:`<div>${esc((m.name||'?')[0].toUpperCase())}</div>`;
 function soc(o,key){let h='';
@@ -142,15 +142,16 @@ function soc(o,key){let h='';
  return h?`<div class="soc">${h}</div>`:''}
 function home(){const s=D.sheikh;
  return `<section class="hero"><div class="av">${im(s)}</div><h1>${esc(s.name)}</h1><p class="sub">${esc(s.tag)}</p><p class="own">${esc(s.owner)}</p><p class="about">${esc(s.about)}</p>${soc(s,'sheikh')}</section>`}
-function memList(o){const g=o.cats.map(c=>[c,o.members.filter(m=>m.cat===c)]);const ot=o.members.filter(m=>!o.cats.includes(m.cat));if(ot.length)g.push(['Others',ot]);
- return g.filter(x=>x[1].length).map(([c,ms])=>`<div class="cg"><h3 class="ch">${esc(c)}<i>${ms.length}</i></h3><div class="mg">${ms.map(m=>`<a class="mb" href="#/${esc(o.id)}/${esc(m.id)}" data-n="${esc((m.name+' '+(m.role||'')).toLowerCase())}"><span class="mav">${ima(m)}</span><b>${esc(m.name)}</b>${m.role?`<small>${esc(m.role)}</small>`:''}</a>`).join('')}</div></div>`).join('')||'<p class="empty">No members added yet.</p>'}
+function memList(o){const cats=[...new Set([...o.cats,...o.members.map(m=>m.cat)])].filter(Boolean);const g=cats.map(c=>[c,o.members.filter(m=>m.cat===c)]);
+ return g.filter(x=>x[1].length).map(([c,ms])=>`<div class="cg"><h3 class="ch">${esc(c)}<i>${ms.length}</i></h3><div class="mg">${ms.map(m=>`<a class="mb" href="#/${esc(o.id)}/${esc(m.id)}" data-n="${esc((m.name+' '+m.cat).toLowerCase())}"><span class="mav">${ima(m)}</span><b>${esc(m.name)}</b></a>`).join('')}</div></div>`).join('')||'<p class="empty">No members added yet.</p>'}
 function orgPage(o){return `<section class="hero"><div class="av">${im(o)}</div><h1>${esc(o.name)}</h1><p class="sub">${esc(o.tag)}</p><p class="about">${esc(o.about)}</p>${soc(o,o.id)}</section>
  <h2 class="sec">MEMBERS <span>${o.members.length}</span></h2>
  <div class="sbox">${ic('search')}<input id="q" type="search" placeholder="Search member name..." autocomplete="off" aria-label="Search member"></div>
  <div id="mlist">${memList(o)}</div><p id="nf" class="empty" style="display:none">No member found</p>`}
-function memberPage(o,m){return `<a class="bk" href="#/${esc(o.id)}">&lsaquo; ${esc(o.name)} MEMBERS</a>
- <section class="hero"><div class="av">${ima(m)}</div><h1 class="mh">${esc(m.name)}</h1><p class="sub">${esc(m.role||'')}</p><p class="own">${esc(m.cat||'')}</p>${soc(m,'')||'<p class="empty">No social links added.</p>'}</section>
- ${m.card?`<h2 class="sec">PHOTO</h2><div><img class="cardimg" src="${esc(m.card)}" alt="${esc(m.name)} photo"><a class="lk o" download="${esc(m.name)}.jpg" href="${esc(m.card)}">${ic('download')}<span>Download photo</span></a></div>`:''}`}
+const extOf=u=>{const m=String(u).match(/^data:image\/(\w+)/);if(m)return m[1]==='jpeg'?'jpg':m[1];return (String(u).split('.').pop()||'jpg').split('?')[0]};
+function memberPage(o,m){const ph=m.photos||[];return `<a class="bk" href="#/${esc(o.id)}">&lsaquo; ${esc(o.name)} MEMBERS</a>
+ <section class="hero"><div class="av">${ima(m)}</div><h1 class="mh">${esc(m.name)}</h1><p class="sub">${esc(m.cat||'')}</p>${soc(m,'')||'<p class="empty">No social links added.</p>'}</section>
+ ${ph.length?`<h2 class="sec">PHOTOS <span>${ph.length}</span></h2>`+ph.map((u,i)=>`<div class="ph1"><img class="cardimg" src="${esc(u)}" alt="${esc(m.name)} photo ${i+1}" loading="lazy"><a class="lk o" download="${esc(m.name)}-${i+1}.${esc(extOf(u))}" href="${esc(u)}">${ic('download')}<span>Download photo ${i+1}</span></a></div>`).join(''):''}`}
 document.addEventListener('click',e=>{const t=e.target;
  const wa=t.closest('[data-wa]');if(wa){const k=wa.dataset.wa,E=k==='sheikh'?D.sheikh:org(k);$('#mt').textContent='WHATSAPP';$('#ml').innerHTML=E.groups.map(g=>`<a class="lk g" href="${esc(U(g.u))}"${X(g.u)}>${ic(g.t=='channel'?'channel':'whatsapp')}<span>${esc(g.n)}</span></a>`).join('');$('#modal').classList.add('on');return}
  if(t.closest('#mx')||t.id==='modal')$('#modal').classList.remove('on')});
