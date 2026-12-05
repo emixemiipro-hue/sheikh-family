@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sheikh-gaming.vercel.app/sitemap.xml
